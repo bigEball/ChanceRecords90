@@ -1,0 +1,45 @@
+export const events = [
+  {
+    day: '3', month: 'Apr',
+    title: 'First Thursday in the Pearl',
+    description: 'Art walks, live music, and open galleries throughout the Pearl District. Free and open to everyone.',
+    location: 'Pearl District, Portland',
+    link: 'https://www.firstthursdaypdx.com/',
+  },
+  {
+    day: '3', month: 'Apr',
+    title: 'Free First Thursday at PAM',
+    description: 'Portland Art Museum opens its doors for free every First Thursday. Great music, great art, great people.',
+    location: 'Portland Art Museum',
+    link: 'https://portlandartmuseum.org/',
+  },
+  {
+    day: '5', month: 'Apr',
+    title: 'Portland Saturday Market',
+    description: 'Handmade crafts, local food, and live music at the waterfront. Open Saturdays and Sundays, March through December.',
+    location: 'Waterfront Park, Portland',
+    link: 'https://www.portlandsaturdaymarket.com/',
+  },
+  {
+    day: '24', month: 'Apr',
+    title: 'Last Thursday on Alberta',
+    description: 'Alberta Street comes alive with art, music, performers, and community every last Thursday of the month.',
+    location: 'Alberta Street, Portland',
+    link: 'https://www.lastthursdayonalberta.com/',
+  },
+  {
+    day: '15', month: 'Apr',
+    title: 'Reentry Legal Clinic',
+    description: 'Free legal advice for individuals navigating reentry. Confidential, supportive, and non-judgmental.',
+    location: 'Metropolitan Public Defender, Portland',
+    link: 'https://www.mpdlaw.com/',
+  },
+  {
+    day: '19', month: 'Apr',
+    title: 'In-Store Listening Party',
+    description: 'Join us at the shop for a vinyl listening session. Bring a record to share or just come hang. Snacks provided.',
+    location: 'Second Chance Records',
+    link: null,
+    freeAdmission: true,
+  },
+];

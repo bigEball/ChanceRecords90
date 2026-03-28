@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream-50: #fbfaf9;
+  --color-cream-100: #f1f0ee;
+  --color-cream-200: #e8e6e3;
+  --color-cream-300: #dddad5;
+  --color-terra: #d16a47;
+  --color-terra-dark: #b8593c;
+  --color-terra-light: #e07d5c;
+  --color-ink: #262626;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Lora', Georgia, serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #f1f0ee; }
+::-webkit-scrollbar-thumb { background: #dddad5; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #d16a47; }
+
+/* Fade-in animation */
+.fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* Mobile menu */
+.mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+.mobile-menu.open { max-height: 600px; }
+
+/* Cart slide-out */
+.cart-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.cart-overlay.open { opacity: 1; pointer-events: auto; }
+.cart-panel { transform: translateX(100%); transition: transform 0.3s ease; }
+.cart-overlay.open .cart-panel { transform: translateX(0); }
+
+/* Add-to-cart button pulse */
+@keyframes cartPop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.cart-pop { animation: cartPop 0.3s ease; }
+
+/* Admin login modal */
+.admin-login-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.admin-login-overlay.open { opacity: 1; pointer-events: auto; }
+.admin-login-modal { transform: scale(0.95) translateY(10px); transition: transform 0.3s ease; }
+.admin-login-overlay.open .admin-login-modal { transform: scale(1) translateY(0); }
+
+/* Genre / IG filter active */
+.filter-btn.active { background-color: #d16a47; color: white; }

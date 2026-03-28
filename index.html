@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Chance Records — Portland, OR</title>
+  <meta name="description" content="Second chances for humans and hi-fi. A Portland record store giving used records and people a fresh start." />
+  <meta property="og:title" content="Second Chance Records" />
+  <meta property="og:description" content="Second chances for humans and hi-fi. A Portland record store giving used records and people a fresh start." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:      { 50: '#fbfaf9', 100: '#f1f0ee', 200: '#e8e6e3', 300: '#dddad5' },
+            terra:      { DEFAULT: '#d16a47', dark: '#b8593c', light: '#e07d5c' },
+            ink:        '#262626',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f0ee; }
+    ::-webkit-scrollbar-thumb { background: #dddad5; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d16a47; }
+
+    /* Filter active state */
+    .genre-btn.active, .ig-filter.active, .evt-filter.active { background-color: #d16a47; color: white; }
+
+    /* Fade-in animation */
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* Photo divider bands between sections */
+    .photo-band {
+      height: 340px;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      position: relative;
+    }
+    .photo-band::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(38,38,38,0.1), rgba(38,38,38,0.25));
+    }
+    .photo-band .band-text {
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 768px) {
+      .photo-band { background-attachment: scroll; height: 220px; }
+    }
+
+    /* Subtle grain texture overlay for organic feel */
+    .bg-grain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Mobile menu */
+    #mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    #mobile-menu.open { max-height: 600px; }
+
+    /* Vinyl spin on hover */
+    .vinyl-spin:hover .vinyl-disc { animation: spin 2s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Cart slide-out */
+    #cart-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    #cart-overlay.open { opacity: 1; pointer-events: auto; }
+    #cart-panel { transform: translateX(100%); transition: transform 0.3s ease; }
+    #cart-overlay.open #cart-panel { transform: translateX(0); }
+
+    /* Add-to-cart button pulse */
+    @keyframes cartPop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    .cart-pop { animation: cartPop 0.3s ease; }
+
+    /* Admin login modal */
+    #admin-login-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    #admin-login-overlay.open { opacity: 1; pointer-events: auto; }
+    #admin-login-modal { transform: scale(0.95) translateY(10px); transition: transform 0.3s ease; }
+    #admin-login-overlay.open #admin-login-modal { transform: scale(1) translateY(0); }
+
+    /* Admin inline editing */
+    body.admin-mode { padding-top: 40px; }
+    body.admin-mode #navbar { top: 40px; }
+    body.admin-mode [data-edit] { cursor: text; transition: outline 0.15s, background 0.15s; border-radius: 3px; }
+    body.admin-mode [data-edit]:hover { outline: 2px dashed rgba(209,106,71,0.35); outline-offset: 3px; }
+    body.admin-mode [data-edit]:focus { outline: 2px solid #d16a47; outline-offset: 3px; background: rgba(209,106,71,0.04); }
+  </style>
+</head>
+
+<body class="bg-cream-50 text-ink font-sans leading-relaxed">
+
+  <!-- ========== NAVIGATION ========== -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-cream-50/90 backdrop-blur-md border-b border-cream-300/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-2 group">
+          <svg width="36" height="36" viewBox="0 0 36 36" class="group-hover:rotate-45 transition-transform duration-500">
+            <circle cx="18" cy="18" r="17" fill="#d16a47" />
+            <circle cx="18" cy="18" r="12" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.5" />
+            <circle cx="18" cy="18" r="8" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.5" />
+            <circle cx="18" cy="18" r="4" fill="#fbfaf9" />
+            <circle cx="18" cy="18" r="1.5" fill="#d16a47" />
+          </svg>
+          <span class="font-serif font-bold text-lg text-ink">SCR</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+          <a href="#shop" class="hover:text-terra transition-colors">Shop</a>
+          <a href="#events" class="hover:text-terra transition-colors">Events</a>
+          <a href="#instagram" class="hover:text-terra transition-colors">Feed</a>
+          <a href="#about" class="hover:text-terra transition-colors">About</a>
+          <a href="#mission" class="hover:text-terra transition-colors">Mission</a>
+          <a href="#visit" class="hover:text-terra transition-colors">Visit</a>
+          <a href="#reviews" class="hover:text-terra transition-colors">Reviews</a>
+          <a href="#contact" class="hover:text-terra transition-colors">Contact</a>
+          <!-- Cart Button -->
+          <button id="cart-btn" onclick="toggleCart()" class="relative p-2 rounded-lg hover:bg-cream-100 transition-colors" aria-label="Open cart">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-terra text-white text-xs font-bold rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+        </div>
+
+        <!-- Cart + Mobile Hamburger -->
+        <div class="flex items-center gap-2 md:hidden">
+          <button id="cart-btn-mobile" onclick="toggleCart()" class="relative p-2 rounded-lg hover:bg-cream-100 transition-colors" aria-label="Open cart">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span id="cart-count-mobile" class="absolute -top-1 -right-1 w-5 h-5 bg-terra text-white text-xs font-bold rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+          <button id="menu-toggle" class="p-2 rounded-lg hover:bg-cream-100 transition-colors" aria-label="Toggle menu">
+          <svg id="menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="md:hidden">
+        <div class="py-3 space-y-1 border-t border-cream-300">
+          <a href="#shop" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Shop</a>
+          <a href="#events" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Events</a>
+          <a href="#instagram" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Feed</a>
+          <a href="#about" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">About</a>
+          <a href="#mission" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Mission</a>
+          <a href="#visit" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Visit</a>
+          <a href="#reviews" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Reviews</a>
+          <a href="#contact" class="block px-3 py-2 rounded-lg hover:bg-cream-100 text-sm font-medium mobile-link">Contact</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ========== HERO ========== -->
+  <section id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-16"
+    style="background: linear-gradient(135deg, rgba(38,38,38,0.6) 0%, rgba(38,38,38,0.35) 50%, rgba(209,106,71,0.2) 100%), url('https://images.unsplash.com/photo-1698230846727-99a24a391db5?w=1920&q=80&auto=format') center/cover no-repeat;">
+
+    <div class="text-center px-4 max-w-3xl mx-auto fade-in">
+      <!-- Logo Mark -->
+      <div class="mb-8 inline-block">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="38" fill="#d16a47" />
+          <circle cx="40" cy="40" r="28" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.6" />
+          <circle cx="40" cy="40" r="20" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.6" />
+          <circle cx="40" cy="40" r="12" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.6" />
+          <circle cx="40" cy="40" r="6" fill="#fbfaf9" />
+          <circle cx="40" cy="40" r="2" fill="#d16a47" />
+        </svg>
+      </div>
+
+      <h1 id="hero-headline" class="font-serif text-5xl sm:text-6xl md:text-7xl font-bold text-white leading-tight mb-4 drop-shadow-lg">
+        Second Chance<br />Records
+      </h1>
+      <p id="hero-tagline" class="text-lg sm:text-xl text-white/80 font-light mb-3 max-w-xl mx-auto drop-shadow">
+        Second chances for humans and hi-fi.
+      </p>
+      <p id="hero-location" class="text-base text-white/60 mb-2 drop-shadow">Portland, Oregon</p>
+      <p id="hero-badge" class="inline-block bg-white/15 backdrop-blur-sm text-white font-semibold text-sm px-4 py-1.5 rounded-full mb-10 border border-white/20">Yep, we buy used records!</p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-terra text-white px-8 py-3 rounded-full font-medium hover:bg-terra-dark transition-colors shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H2v7l6.29 6.29a1 1 0 0 0 1.42 0l5.58-5.58a1 1 0 0 0 0-1.42L9 5Z"/><path d="M6 9.01V9"/></svg>
+          Shop on Discogs
+        </a>
+        <a href="#events" class="inline-flex items-center justify-center gap-2 border-2 border-white/30 text-white px-8 py-3 rounded-full font-medium hover:border-terra hover:bg-terra/80 transition-colors backdrop-blur-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Events
+        </a>
+        <a href="#visit" class="inline-flex items-center justify-center gap-2 border-2 border-white/30 text-white px-8 py-3 rounded-full font-medium hover:border-terra hover:bg-terra/80 transition-colors backdrop-blur-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Visit the Shop
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== SHOP ========== -->
+  <section id="shop" class="py-20 px-4 bg-cream-100">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Shop Our Records</h2>
+        <p class="text-ink/60 max-w-xl mx-auto">Our inventory lives on Discogs. Browse by genre, or see what's currently for sale below.</p>
+      </div>
+
+      <!-- ===== Discogs: Primary Catalog CTA ===== -->
+      <div class="bg-cream-50 rounded-3xl p-8 sm:p-10 mb-14 fade-in">
+        <div class="flex flex-col lg:flex-row items-center gap-8">
+          <div class="flex-1 text-center lg:text-left">
+            <h3 class="font-serif text-2xl font-bold mb-3">Browse the Full Catalog on Discogs</h3>
+            <p class="text-ink/60 mb-6">Our complete inventory lives on Discogs — thousands of records across every genre, with detailed grading and photos. Search by genre, artist, or format.</p>
+            <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
+              <!-- UPDATE: Replace with your actual Discogs seller URL -->
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-ink text-white px-6 py-3 rounded-full font-medium hover:bg-ink/80 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Browse All on Discogs
+              </a>
+            </div>
+          </div>
+          <!-- Vinyl collection photo + Genre Quick Links -->
+          <div class="space-y-4">
+            <div class="rounded-2xl overflow-hidden shadow-sm h-40 lg:h-48">
+              <img src="https://images.unsplash.com/photo-1554583336-5454fe0583e7?w=600&q=80&auto=format" alt="Vinyl records collection" class="w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Rock" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Rock</a>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Jazz" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Jazz</a>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Soul" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Soul</a>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Electronic" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Electronic</a>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Funk+%2F+Soul" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Funk / Soul</a>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile?genre=Rock&style=Psychedelic+Rock" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-cream-300 bg-cream-100 text-center hover:bg-terra hover:text-white hover:border-terra transition-colors font-medium">Psych Rock</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Live Inventory from Discogs ===== -->
+      <div class="mb-6 fade-in">
+        <h3 class="font-serif text-2xl font-bold text-center mb-2">What's For Sale</h3>
+        <p class="text-ink/60 text-center text-sm mb-8">Live from our Discogs store. Click any record to buy.</p>
+      </div>
+
+      <!-- Dynamic Record Grid — populated by Discogs API -->
+      <div id="record-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <!-- Loading state -->
+        <div class="col-span-full text-center py-16" id="grid-loading">
+          <svg class="w-10 h-10 mx-auto mb-4 text-terra animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <p class="text-ink/50">Loading inventory from Discogs&hellip;</p>
+        </div>
+      </div>
+
+      <!-- Load More button (hidden until needed) -->
+      <div id="load-more-wrap" class="text-center mb-12 hidden">
+        <button id="load-more-btn" class="inline-flex items-center gap-2 border-2 border-ink/20 text-ink px-8 py-3 rounded-full font-medium hover:border-terra hover:text-terra transition-colors">
+          Load More Records
+        </button>
+      </div>
+
+      <!-- Curated Sections: New Arrivals / Staff Picks / Local Artists -->
+      <div class="mt-6 grid sm:grid-cols-3 gap-6 fade-in">
+        <a href="https://www.discogs.com/seller/SecondChance_Records/profile?sort=listed%2Cdesc" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-2xl overflow-hidden hover:shadow-md transition-shadow group">
+          <div class="h-32 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1701374929875-37125c54cb29?w=400&q=80&auto=format" alt="Turntable closeup" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-5 text-center">
+            <h4 class="font-semibold text-lg group-hover:text-terra transition-colors">New Arrivals</h4>
+            <p class="text-sm text-ink/60 mt-1">Fresh stock just added to the shelves. See what's new on Discogs.</p>
+          </div>
+        </a>
+        <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-2xl overflow-hidden hover:shadow-md transition-shadow group">
+          <div class="h-32 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1682603644475-f1de7009fd36?w=400&q=80&auto=format" alt="Browsing vinyl records" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-5 text-center">
+            <h4 class="font-semibold text-lg group-hover:text-terra transition-colors">Staff Picks</h4>
+            <p class="text-sm text-ink/60 mt-1">Tasha's personal recommendations. Look for the sticky notes in-store, too.</p>
+          </div>
+        </a>
+        <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-2xl overflow-hidden hover:shadow-md transition-shadow group">
+          <div class="h-32 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1505887837284-44dc0a2c058b?w=400&q=80&auto=format" alt="Oregon landscape" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <div class="p-5 text-center">
+            <h4 class="font-semibold text-lg group-hover:text-terra transition-colors">Local Artists</h4>
+            <p class="text-sm text-ink/60 mt-1">Portland musicians and PNW labels. Support local on Discogs.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Photo Band: Portland Bridge -->
+  <div class="photo-band flex items-center justify-center"
+    style="background-image: url('https://images.unsplash.com/photo-1510774341324-4e7d661c742f?w=1920&q=80&auto=format');">
+    <p class="band-text font-serif text-3xl sm:text-4xl text-white font-bold drop-shadow-lg text-center px-4">Portland, Oregon</p>
+  </div>
+
+  <!-- ========== EVENTS ========== -->
+  <section id="events" class="py-20 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Community Events</h2>
+        <p class="text-ink/60">What's happening at the shop and around Portland.</p>
+        <p class="text-sm text-ink/40 mt-2">Updated daily from local event sources</p>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8 fade-in">
+        <button class="evt-filter active px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="all">All Events</button>
+        <button class="evt-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="scr">At the Shop</button>
+        <button class="evt-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="music">Live Music</button>
+        <button class="evt-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="community">Community</button>
+      </div>
+
+      <div id="events-list" class="space-y-4">
+        <!-- Loading -->
+        <div class="text-center py-12" id="events-loading">
+          <svg class="w-8 h-8 mx-auto mb-3 text-terra animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <p class="text-ink/50 text-sm">Loading events&hellip;</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== INSTAGRAM FEED ========== -->
+  <section id="instagram" class="py-20 px-4 bg-cream-100">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-4 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Latest from the Shop</h2>
+        <p class="text-ink/60 max-w-xl mx-auto">Fresh off the 'gram. Updates, events, and new arrivals from <a href="https://www.instagram.com/second_chance_recordspdx/" target="_blank" rel="noopener noreferrer" class="text-terra hover:underline">@second_chance_recordspdx</a></p>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8 fade-in">
+        <button class="ig-filter active px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="all">All Posts</button>
+        <button class="ig-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="event">Events</button>
+        <button class="ig-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="listing">New Records</button>
+        <button class="ig-filter px-4 py-2 rounded-full text-sm font-medium border border-cream-300 bg-cream-50 hover:bg-terra hover:text-white hover:border-terra transition-colors" data-filter="update">Updates</button>
+      </div>
+
+      <!-- Instagram Grid -->
+      <div id="ig-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- Loading -->
+        <div class="col-span-full text-center py-12" id="ig-loading">
+          <svg class="w-8 h-8 mx-auto mb-3 text-terra animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <p class="text-ink/50 text-sm">Loading Instagram feed&hellip;</p>
+        </div>
+      </div>
+
+      <!-- Follow CTA -->
+      <div class="text-center mt-8 fade-in">
+        <a href="https://www.instagram.com/second_chance_recordspdx/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border-2 border-ink/20 text-ink px-6 py-3 rounded-full font-medium hover:border-terra hover:text-terra transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          Follow @second_chance_recordspdx
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Photo Band: Vinyl Crate Browsing -->
+  <div class="photo-band flex items-center justify-center"
+    style="background-image: url('https://images.unsplash.com/photo-1682603644475-f1de7009fd36?w=1920&q=80&auto=format');">
+    <p class="band-text font-serif text-3xl sm:text-4xl text-white font-bold drop-shadow-lg text-center px-4">Every record has a story</p>
+  </div>
+
+  <!-- ========== ABOUT ========== -->
+  <section id="about" class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+
+        <!-- Shop Photo — tall/thin, cropped to show shop only -->
+        <div class="fade-in">
+          <div class="rounded-2xl aspect-[4/5] relative overflow-hidden shadow-lg">
+            <img src="https://opb-opb-prod.cdn.arcpublishing.com/resizer/v2/7PD274BLGVB7XNYAGCPIEA3XZI.jpeg?auth=83759b05942721989f63b9e55c12f0cafc714330baf9efdad2203b1d5e57ae10&width=1200&height=576&smart=true"
+              alt="Second Chance Records shop in Portland"
+              class="w-full h-full object-cover object-left" loading="lazy" />
+          </div>
+          <p class="text-xs text-ink/30 mt-2 text-center italic">Photo: KMHD</p>
+        </div>
+
+        <!-- Story -->
+        <div class="fade-in">
+          <h2 id="about-greeting" class="font-serif text-4xl font-bold mb-2">Hi, I'm Tasha.</h2>
+          <p id="about-title" class="text-terra font-medium mb-6">Owner & Founder of Second Chance Records</p>
+
+          <div id="about-bio" class="space-y-4 text-ink/70 leading-relaxed">
+            <p>Growing up in Portland, I spent my weekends digging through crates at dusty shops, finding magic in forgotten albums. But I also saw how hard it was for people in my community to find their footing after making mistakes.</p>
+
+            <p>I opened Second Chance Records with a simple idea: that music has the power to heal, and that everyone deserves a place where they can start fresh.</p>
+
+            <p>This shop is my way of bringing those two worlds together. It's a space where the vinyl is cleaned with care, and where the people are treated with dignity, no matter their past. Whether you're a serious collector or just looking for that one song your dad used to play, you're welcome here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- What We Do Differently -->
+      <div id="about-features" class="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-cream-50 rounded-2xl p-6 text-center fade-in">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-terra/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1">Listening Station</h3>
+          <p class="text-sm text-ink/60">Two turntables ready for you to spin anything in the shop before you buy.</p>
+        </div>
+        <div class="bg-cream-50 rounded-2xl p-6 text-center fade-in">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-terra/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1">Fresh Sleeves</h3>
+          <p class="text-sm text-ink/60">Every used record gets an ultrasonic clean and a brand new anti-static inner sleeve.</p>
+        </div>
+        <div class="bg-cream-50 rounded-2xl p-6 text-center fade-in">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-terra/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2Z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1">Handwritten Notes</h3>
+          <p class="text-sm text-ink/60">You'll find my personal thoughts and recommendations on sticky notes all over the bins.</p>
+        </div>
+        <div class="bg-cream-50 rounded-2xl p-6 text-center fade-in">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-terra/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1">Community Space</h3>
+          <p class="text-sm text-ink/60">A safe, welcoming space for everyone in the neighborhood.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== MISSION & VALUES ========== -->
+  <section id="mission" class="py-20 px-4 relative bg-grain" style="background-color: #f5f0eb;">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Values -->
+      <div class="text-center mb-16 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Our Values</h2>
+        <p id="mission-tagline" class="text-ink/60 max-w-xl mx-auto">We believe in the power of sound to connect us all.</p>
+      </div>
+
+      <div id="mission-values" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        <div class="text-center p-6 fade-in">
+          <div class="text-3xl mb-3 font-serif text-terra font-bold">01</div>
+          <h3 class="font-semibold text-lg mb-2">Music First</h3>
+          <p class="text-sm text-ink/60">Treating every record and every person with respect.</p>
+        </div>
+        <div class="text-center p-6 fade-in">
+          <div class="text-3xl mb-3 font-serif text-terra font-bold">02</div>
+          <h3 class="font-semibold text-lg mb-2">Empathy</h3>
+          <p class="text-sm text-ink/60">Leading with kindness and understanding, always.</p>
+        </div>
+        <div class="text-center p-6 fade-in">
+          <div class="text-3xl mb-3 font-serif text-terra font-bold">03</div>
+          <h3 class="font-semibold text-lg mb-2">Community</h3>
+          <p class="text-sm text-ink/60">Connecting our neighborhood through music and support.</p>
+        </div>
+        <div class="text-center p-6 fade-in">
+          <div class="text-3xl mb-3 font-serif text-terra font-bold">04</div>
+          <h3 class="font-semibold text-lg mb-2">Care</h3>
+          <p class="text-sm text-ink/60">Every record cleaned, every person welcomed.</p>
+        </div>
+      </div>
+
+      <!-- Second Chances / Reentry Resources -->
+      <div class="bg-cream-100 rounded-3xl p-8 sm:p-12 fade-in">
+        <div class="text-center mb-10">
+          <h3 class="font-serif text-3xl font-bold mb-3">Second Chances</h3>
+          <p class="text-ink/60 max-w-2xl mx-auto">Everyone deserves a fresh start. We believe that people coming home face significant barriers like work, housing, and transportation, but with the right support, rebuilding trust and community is possible.</p>
+        </div>
+
+        <h4 class="font-semibold text-lg mb-6 text-center">Second Chance Community Resources</h4>
+
+        <div id="mission-partners" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+          <a href="https://www.centralcityconcern.org/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">Central City Concern</h5>
+            <p class="text-sm text-ink/60 mt-1">Comprehensive services including housing, healthcare, and employment for people experiencing homelessness and addiction.</p>
+          </a>
+          <a href="https://constructinghope.org/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">Constructing Hope</h5>
+            <p class="text-sm text-ink/60 mt-1">Pre-apprenticeship construction training program helping people build new careers and new lives.</p>
+          </a>
+          <a href="https://www.mercycorpsnw.org/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">Mercy Corps NW</h5>
+            <p class="text-sm text-ink/60 mt-1">Financial services and business development to help people achieve economic independence.</p>
+          </a>
+          <a href="https://www.mpdlaw.com/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">Metropolitan Public Defender</h5>
+            <p class="text-sm text-ink/60 mt-1">Friendly, non-judgmental legal help for individuals navigating the justice system.</p>
+          </a>
+          <a href="https://www.worksourceoregon.org/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">WorkSource Portland</h5>
+            <p class="text-sm text-ink/60 mt-1">Job training, placement, and career development resources for job seekers at all stages.</p>
+          </a>
+          <a href="https://www.recordrelief.org/" target="_blank" rel="noopener noreferrer" class="bg-cream-50 rounded-xl p-5 hover:shadow-md transition-shadow group">
+            <h5 class="font-semibold group-hover:text-terra transition-colors">Record Relief</h5>
+            <p class="text-sm text-ink/60 mt-1">Legal assistance to help people clear their records and access new opportunities.</p>
+          </a>
+        </div>
+
+        <!-- How to Help -->
+        <div class="bg-cream-50 rounded-xl p-6 text-center">
+          <h4 class="font-semibold text-lg mb-2">How to Help</h4>
+          <p class="text-sm text-ink/60 max-w-2xl mx-auto mb-2">If you're a business owner, consider fair chance hiring practices. Giving someone a job is one of the most powerful ways to support reentry and reduce recidivism.</p>
+          <p class="text-sm text-ink/60 max-w-2xl mx-auto">Many of the organizations listed above rely on volunteer support and donations. Consider giving your time or resources to groups like Constructing Hope or Mercy Corps NW.</p>
+        </div>
+
+        <p class="text-xs text-ink/30 text-center mt-6">This page is for information purposes only and does not constitute legal advice. Please contact the organizations directly for specific assistance.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Photo Band: Mt Hood -->
+  <div class="photo-band flex items-center justify-center"
+    style="background-image: url('https://images.unsplash.com/photo-1626289027460-d0c7d604d3ed?w=1920&q=80&auto=format');">
+    <p class="band-text font-serif text-3xl sm:text-4xl text-white font-bold drop-shadow-lg text-center px-4">Rooted in Portland</p>
+  </div>
+
+  <!-- ========== VISIT ========== -->
+  <section id="visit" class="py-20 px-4 bg-cream-100">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Visit Us</h2>
+        <p class="text-ink/60">We're located in the heart of Portland, ready for you to browse, listen, and connect.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8">
+
+        <!-- Map + Building Drawing -->
+        <div class="space-y-6 fade-in">
+          <!-- Shop Interior Photo -->
+          <div class="rounded-2xl overflow-hidden shadow-sm h-48">
+            <img src="https://images.unsplash.com/photo-1673924864077-e19b5decc795?w=800&q=80&auto=format" alt="Record store interior" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <!-- Google Map Embed -->
+          <div class="rounded-2xl overflow-hidden shadow-sm h-64">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2795.5!2d-122.5963!3d45.5228!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5495a0f1b4e4b5e7%3A0x0!2s5744+E+Burnside+St%2C+Portland%2C+OR+97215!5e0!3m2!1sen!2sus!4v1"
+              width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" title="Second Chance Records — 5744 E Burnside St, Suite 104, Portland, OR 97215"></iframe>
+          </div>
+
+          <!-- Building Illustration -->
+          <div class="bg-cream-50 rounded-2xl p-6">
+            <p class="text-sm font-medium text-center mb-4 text-ink/60">How to find us</p>
+            <svg viewBox="0 0 400 220" class="w-full max-w-md mx-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Street -->
+              <rect x="0" y="180" width="400" height="40" fill="#dddad5" rx="2" />
+              <line x1="30" y1="200" x2="80" y2="200" stroke="#e8e6e3" stroke-width="3" stroke-linecap="round" />
+              <line x1="120" y1="200" x2="170" y2="200" stroke="#e8e6e3" stroke-width="3" stroke-linecap="round" />
+              <line x1="210" y1="200" x2="260" y2="200" stroke="#e8e6e3" stroke-width="3" stroke-linecap="round" />
+              <line x1="300" y1="200" x2="350" y2="200" stroke="#e8e6e3" stroke-width="3" stroke-linecap="round" />
+              <text x="200" y="215" text-anchor="middle" fill="#262626" font-size="9" font-family="Inter" opacity="0.4">E BURNSIDE ST</text>
+
+              <!-- Neighboring building left -->
+              <rect x="20" y="100" width="80" height="80" fill="#e8e6e3" rx="3" />
+              <rect x="35" y="115" width="20" height="20" fill="#dddad5" rx="1" />
+              <rect x="65" y="115" width="20" height="20" fill="#dddad5" rx="1" />
+              <rect x="35" y="145" width="20" height="20" fill="#dddad5" rx="1" />
+              <rect x="65" y="145" width="20" height="20" fill="#dddad5" rx="1" />
+
+              <!-- MAIN BUILDING - Second Chance Records -->
+              <rect x="120" y="50" width="160" height="130" fill="#d16a47" rx="4" />
+              <!-- Roof accent -->
+              <rect x="120" y="46" width="160" height="8" fill="#b8593c" rx="3" />
+              <!-- Sign -->
+              <rect x="140" y="58" width="120" height="28" fill="#fbfaf9" rx="3" />
+              <text x="200" y="71" text-anchor="middle" fill="#d16a47" font-size="8" font-weight="700" font-family="Inter">SECOND CHANCE</text>
+              <text x="200" y="81" text-anchor="middle" fill="#262626" font-size="6" font-family="Inter">RECORDS</text>
+              <!-- Windows -->
+              <rect x="135" y="95" width="35" height="35" fill="#fbfaf9" rx="2" opacity="0.9" />
+              <rect x="230" y="95" width="35" height="35" fill="#fbfaf9" rx="2" opacity="0.9" />
+              <!-- Window cross bars -->
+              <line x1="152.5" y1="95" x2="152.5" y2="130" stroke="#dddad5" stroke-width="1" />
+              <line x1="135" y1="112.5" x2="170" y2="112.5" stroke="#dddad5" stroke-width="1" />
+              <line x1="247.5" y1="95" x2="247.5" y2="130" stroke="#dddad5" stroke-width="1" />
+              <line x1="230" y1="112.5" x2="265" y2="112.5" stroke="#dddad5" stroke-width="1" />
+              <!-- Vinyl records in windows -->
+              <circle cx="152" cy="112" r="8" fill="#262626" opacity="0.3" />
+              <circle cx="152" cy="112" r="3" fill="#fbfaf9" opacity="0.3" />
+              <circle cx="248" cy="112" r="8" fill="#262626" opacity="0.3" />
+              <circle cx="248" cy="112" r="3" fill="#fbfaf9" opacity="0.3" />
+              <!-- Door -->
+              <rect x="182" y="120" width="36" height="60" fill="#b8593c" rx="2" />
+              <rect x="185" y="123" width="30" height="30" fill="#fbfaf9" rx="1" opacity="0.7" />
+              <circle cx="211" cy="155" r="2" fill="#fbfaf9" />
+              <!-- Open sign -->
+              <rect x="188" y="128" width="24" height="10" fill="#d16a47" rx="2" />
+              <text x="200" y="136" text-anchor="middle" fill="#fbfaf9" font-size="5" font-weight="600" font-family="Inter">OPEN</text>
+              <!-- Suite 104 label -->
+              <text x="200" y="170" text-anchor="middle" fill="#fbfaf9" font-size="5" font-family="Inter" opacity="0.8">Suite 104</text>
+              <!-- Awning -->
+              <polygon points="118,90 282,90 275,100 125,100" fill="#b8593c" opacity="0.5" />
+
+              <!-- Arrow pointing to building -->
+              <text x="200" y="30" text-anchor="middle" fill="#d16a47" font-size="10" font-weight="600" font-family="Inter">WE'RE HERE!</text>
+              <line x1="200" y1="33" x2="200" y2="44" stroke="#d16a47" stroke-width="2" marker-end="url(#arrowhead)" />
+              <defs><marker id="arrowhead" markerWidth="6" markerHeight="4" refX="0" refY="2" orient="auto"><polygon points="0 0, 6 2, 0 4" fill="#d16a47" /></marker></defs>
+
+              <!-- Neighboring building right -->
+              <rect x="300" y="110" width="80" height="70" fill="#e8e6e3" rx="3" />
+              <rect x="315" y="125" width="20" height="20" fill="#dddad5" rx="1" />
+              <rect x="345" y="125" width="20" height="20" fill="#dddad5" rx="1" />
+              <rect x="330" y="155" width="20" height="25" fill="#dddad5" rx="1" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Store Info -->
+        <div class="space-y-6 fade-in">
+          <div class="bg-cream-50 rounded-2xl p-8 space-y-6">
+            <div>
+              <h3 class="font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Hours
+              </h3>
+              <div id="visit-hours" class="text-sm space-y-1 text-ink/70">
+                <div class="flex justify-between"><span>Monday - Wednesday</span><span class="text-ink/40">Closed</span></div>
+                <div class="flex justify-between"><span>Thursday - Sunday</span><span>12:00 PM - 8:00 PM</span></div>
+              </div>
+            </div>
+
+            <hr class="border-cream-300" />
+
+            <div>
+              <h3 class="font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Location
+              </h3>
+              <p id="visit-address" class="text-sm text-ink/70">5744 E Burnside St, Suite 104<br />Portland, OR 97215</p>
+              <a id="visit-map-link" href="https://maps.google.com/?q=5744+E+Burnside+St+Suite+104+Portland+OR+97215" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-terra text-sm font-medium mt-2 hover:underline">
+                Open in Google Maps &rarr;
+              </a>
+            </div>
+
+            <hr class="border-cream-300" />
+
+            <div>
+              <h3 class="font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg>
+                Parking
+              </h3>
+              <p class="text-sm text-ink/70">Street parking is available on E Burnside and adjacent side streets.</p>
+            </div>
+
+            <hr class="border-cream-300" />
+
+            <div>
+              <h3 class="font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg>
+                Accessibility
+              </h3>
+              <p class="text-sm text-ink/70">Our shop is wheelchair accessible with a ramp at the main entrance.</p>
+            </div>
+
+            <hr class="border-cream-300" />
+
+            <div>
+              <h3 class="font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H2v7l6.29 6.29a1 1 0 0 0 1.42 0l5.58-5.58a1 1 0 0 0 0-1.42L9 5Z"/><path d="M6 9.01V9"/></svg>
+                We Buy Records
+              </h3>
+              <p class="text-sm text-ink/70">Got vinyl you want to sell? Bring it in! We buy used records Thursday through Sunday during store hours.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== REVIEWS ========== -->
+  <section id="reviews" class="py-20 px-4 relative bg-grain" style="background-color: #f5f0eb;">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Community Love</h2>
+        <p class="text-ink/60">What our neighbors are saying about Second Chance Records.</p>
+      </div>
+
+      <div id="reviews-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"Best record shop in Portland, hands down. Tasha's notes on the bins are the best part — she turned me on to three albums I never would have found on my own."</p>
+          <p class="text-sm font-semibold">Marcus T.</p>
+          <p class="text-xs text-ink/40">Portland, OR</p>
+        </div>
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"I was nervous to walk in anywhere after everything I'd been through. Tasha made me feel like a person again. I go in every Saturday now just to flip through the jazz section."</p>
+          <p class="text-sm font-semibold">Darnell W.</p>
+          <p class="text-xs text-ink/40">Portland, OR</p>
+        </div>
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"Every record I've bought here is immaculate. The ultrasonic cleaning is no joke. Plus the prices are way more fair than anywhere else in town."</p>
+          <p class="text-sm font-semibold">Sarah K.</p>
+          <p class="text-xs text-ink/40">SE Portland</p>
+        </div>
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"My daughter and I come here every weekend. She loves the listening stations and I love that she's growing up around real music. This place is special."</p>
+          <p class="text-sm font-semibold">Amy R.</p>
+          <p class="text-xs text-ink/40">NW Portland</p>
+        </div>
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"Tasha helped Constructing Hope with a fundraiser last month. She's not just running a business, she's building a community. Portland needs more places like this."</p>
+          <p class="text-sm font-semibold">James L.</p>
+          <p class="text-xs text-ink/40">N Portland</p>
+        </div>
+
+        <div class="bg-cream-100 rounded-2xl p-6 fade-in">
+          <div class="flex gap-1 mb-3">
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-4 h-4 text-terra" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-sm text-ink/70 italic mb-4">"Found a mint condition pressing of Bitches Brew here for $30. That alone would make this a five-star shop. The vibe and mission are just a bonus."</p>
+          <p class="text-sm font-semibold">Kevin P.</p>
+          <p class="text-xs text-ink/40">Beaverton, OR</p>
+        </div>
+
+      </div>
+
+      <div class="text-center mt-8 fade-in">
+        <a href="https://www.google.com/maps/place/Second+Chance+Records" target="_blank" rel="noopener noreferrer" class="text-terra font-medium hover:underline">See more reviews on Google &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Photo Band: Turntable Closeup -->
+  <div class="photo-band flex items-center justify-center"
+    style="background-image: url('https://images.unsplash.com/photo-1539432600346-b58107f5db40?w=1920&q=80&auto=format');">
+  </div>
+
+  <!-- ========== CONTACT ========== -->
+  <section id="contact" class="py-20 px-4 bg-cream-100">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-serif text-4xl font-bold mb-3">Get in Touch</h2>
+        <p class="text-ink/60">Questions? Requests? Just want to say hello?</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12">
+
+        <!-- Contact Form -->
+        <form id="contact-form" class="space-y-4 fade-in" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div>
+            <label for="name" class="block text-sm font-medium mb-1">Name</label>
+            <input type="text" id="name" name="name" required
+              class="w-full px-4 py-3 rounded-xl border border-cream-300 bg-cream-50 focus:outline-none focus:ring-2 focus:ring-terra/50 focus:border-terra transition-colors" placeholder="Your name" />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium mb-1">Email</label>
+            <input type="email" id="email" name="email" required
+              class="w-full px-4 py-3 rounded-xl border border-cream-300 bg-cream-50 focus:outline-none focus:ring-2 focus:ring-terra/50 focus:border-terra transition-colors" placeholder="your@email.com" />
+          </div>
+          <div>
+            <label for="message" class="block text-sm font-medium mb-1">Message</label>
+            <textarea id="message" name="message" rows="5" required
+              class="w-full px-4 py-3 rounded-xl border border-cream-300 bg-cream-50 focus:outline-none focus:ring-2 focus:ring-terra/50 focus:border-terra transition-colors resize-none" placeholder="How can we help?"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full bg-terra text-white py-3 rounded-xl font-medium hover:bg-terra-dark transition-colors">
+            Send Message
+          </button>
+          <p id="form-success" class="hidden text-center text-terra font-medium">Thanks for reaching out! We'll get back to you soon.</p>
+        </form>
+
+        <!-- Contact Info -->
+        <div class="space-y-6 fade-in">
+          <div class="bg-cream-50 rounded-2xl p-8 space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full bg-terra/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2Z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <h4 class="font-semibold text-sm">Email</h4>
+                <a id="contact-email-link" href="mailto:hello@secondchancerecords.ca" class="text-terra text-sm hover:underline">hello@secondchancerecords.ca</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full bg-terra/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+              </div>
+              <div>
+                <h4 class="font-semibold text-sm">Phone</h4>
+                <a id="contact-phone-link" href="tel:+15035551234" class="text-terra text-sm hover:underline">(503) 555-1234</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full bg-terra/10 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <h4 class="font-semibold text-sm">Address</h4>
+                <p id="contact-address-text" class="text-sm text-ink/70">5744 E Burnside St, Suite 104<br />Portland, OR 97215</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-sm text-ink/50 text-center">We typically respond within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="text-cream-100 py-16 px-4 relative"
+    style="background: linear-gradient(rgba(38,38,38,0.88), rgba(38,38,38,0.95)), url('https://images.unsplash.com/photo-1635170870336-67546b863d13?w=1920&q=80&auto=format') center/cover no-repeat;">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+        <!-- Brand -->
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <svg width="32" height="32" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="17" fill="#d16a47" />
+              <circle cx="18" cy="18" r="12" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.5" />
+              <circle cx="18" cy="18" r="8" fill="none" stroke="#fbfaf9" stroke-width="0.5" opacity="0.5" />
+              <circle cx="18" cy="18" r="4" fill="#fbfaf9" />
+              <circle cx="18" cy="18" r="1.5" fill="#d16a47" />
+            </svg>
+            <span class="font-serif font-bold text-lg">Second Chance Records</span>
+          </div>
+          <p class="text-sm text-cream-300 leading-relaxed">Second chances for humans and hi-fi. A Portland record store giving used records and people a fresh start.</p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-semibold mb-4">Explore</h4>
+          <ul class="space-y-2 text-sm text-cream-300">
+            <li><a href="#shop" class="hover:text-terra transition-colors">Shop</a></li>
+            <li><a href="#events" class="hover:text-terra transition-colors">Events</a></li>
+            <li><a href="#about" class="hover:text-terra transition-colors">About</a></li>
+            <li><a href="#mission" class="hover:text-terra transition-colors">Mission & Values</a></li>
+            <li><a href="#visit" class="hover:text-terra transition-colors">Visit</a></li>
+            <li><a href="#contact" class="hover:text-terra transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Social Media -->
+        <div>
+          <h4 class="font-semibold mb-4">Connect</h4>
+          <ul class="space-y-2 text-sm text-cream-300">
+            <li>
+              <a href="https://www.instagram.com/second_chance_recordspdx" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a href="https://www.facebook.com/secondchancerecordspdx" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                Facebook
+              </a>
+            </li>
+            <li>
+              <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                Discogs Store
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Partners -->
+        <div>
+          <h4 class="font-semibold mb-4">Partners</h4>
+          <ul class="space-y-2 text-sm text-cream-300">
+            <li>
+              <a href="https://www.portlandcherrybombs.com/" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors">Portland Cherry Bombs FC</a>
+            </li>
+            <li>
+              <a href="https://constructinghope.org/" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors">Constructing Hope</a>
+            </li>
+            <li>
+              <a href="https://www.centralcityconcern.org/" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors">Central City Concern</a>
+            </li>
+            <li>
+              <a href="https://www.mercycorpsnw.org/" target="_blank" rel="noopener noreferrer" class="hover:text-terra transition-colors">Mercy Corps NW</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="border-cream-100/10 mb-8" />
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-cream-300">
+        <p>Designed with care in Portland.</p>
+        <div class="flex items-center gap-4">
+          <p>&copy; 2026 Second Chance Records. All rights reserved.</p>
+          <button onclick="openAdminLogin()" class="text-cream-300/30 hover:text-cream-300/60 transition-colors text-xs">Admin</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ========== CART SLIDE-OUT ========== -->
+  <div id="cart-overlay" class="fixed inset-0 z-[60] bg-black/40" onclick="toggleCart()">
+    <div id="cart-panel" class="absolute top-0 right-0 h-full w-full max-w-md bg-cream-50 shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+      <!-- Cart Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-cream-300">
+        <h2 class="font-serif text-xl font-bold">Your Cart</h2>
+        <button onclick="toggleCart()" class="p-2 rounded-lg hover:bg-cream-100 transition-colors" aria-label="Close cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Cart Items -->
+      <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Cart Footer -->
+      <div id="cart-footer" class="border-t border-cream-300 px-6 py-4 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-semibold text-lg">Total</span>
+          <span id="cart-total" class="font-bold text-xl text-terra">$0</span>
+        </div>
+        <p class="text-xs text-ink/50 mb-3">Items will be purchased individually on Discogs. Prices may vary.</p>
+        <button onclick="clearCart()" class="w-full border-2 border-ink/20 text-ink py-2 rounded-lg font-medium hover:border-terra hover:text-terra transition-colors text-sm">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCROLL TO TOP BUTTON ========== -->
+  <button id="scroll-top" aria-label="Scroll to top"
+    class="fixed bottom-6 right-6 z-50 w-12 h-12 bg-terra text-white rounded-full shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 hover:bg-terra-dark hover:scale-110">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
+
+
+  <!-- ========== ADMIN LOGIN MODAL ========== -->
+  <div id="admin-login-overlay" class="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center" onclick="closeAdminLogin()">
+    <div id="admin-login-modal" class="bg-cream-50 rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-8" onclick="event.stopPropagation()">
+      <div class="text-center mb-6">
+        <svg class="w-10 h-10 mx-auto mb-3 text-terra" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z"/>
+        </svg>
+        <h3 class="font-serif text-xl font-bold">Admin Login</h3>
+      </div>
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+        <div class="mb-4">
+          <label for="admin-user" class="block text-sm font-medium mb-1">Username</label>
+          <input id="admin-user" type="text" autocomplete="username" required
+            class="w-full px-4 py-2.5 rounded-lg border border-cream-300 bg-white text-ink focus:outline-none focus:ring-2 focus:ring-terra/40 focus:border-terra transition-colors" />
+        </div>
+        <div class="mb-4">
+          <label for="admin-pass" class="block text-sm font-medium mb-1">Password</label>
+          <input id="admin-pass" type="password" autocomplete="current-password" required
+            class="w-full px-4 py-2.5 rounded-lg border border-cream-300 bg-white text-ink focus:outline-none focus:ring-2 focus:ring-terra/40 focus:border-terra transition-colors" />
+        </div>
+        <p id="admin-error" class="text-red-500 text-sm mb-3 hidden">Invalid username or password.</p>
+        <button type="submit" class="w-full bg-terra text-white py-2.5 rounded-lg font-medium hover:bg-terra-dark transition-colors">Log In</button>
+      </form>
+      <button onclick="closeAdminLogin()" class="mt-4 w-full text-sm text-ink/50 hover:text-ink transition-colors">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN BAR (shown during inline editing) ========== -->
+  <div id="admin-bar" class="fixed top-0 left-0 right-0 z-[85] bg-ink text-cream-100 h-10 flex items-center px-4 sm:px-6 justify-between text-sm" style="display:none;">
+    <div class="flex items-center gap-3">
+      <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span><span class="font-medium">Editing Mode</span></span>
+      <span class="text-cream-300/40 hidden sm:inline">|</span>
+      <span class="text-cream-300/60 hidden sm:inline text-xs">Click any highlighted text to edit it. Changes save automatically.</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="stopEditMode()" class="text-cream-300 hover:text-white transition-colors text-xs flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        Back to Dashboard
+      </button>
+      <button onclick="logoutAdmin()" class="bg-terra hover:bg-terra-dark px-3 py-1 rounded text-white transition-colors text-xs font-medium">Log Out</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN DASHBOARD ========== -->
+  <div id="admin-dashboard" class="fixed inset-0 z-[80] bg-black/50 flex items-center justify-center" style="display:none;" onclick="closeDashboard()">
+    <div class="bg-cream-50 rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="bg-ink text-cream-100 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <svg width="28" height="28" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#d16a47"/><circle cx="18" cy="18" r="4" fill="#fbfaf9"/><circle cx="18" cy="18" r="1.5" fill="#d16a47"/></svg>
+          <div>
+            <h2 class="font-serif font-bold text-lg">Admin Dashboard</h2>
+            <p class="text-xs text-cream-300">Second Chance Records</p>
+          </div>
+        </div>
+        <button onclick="logoutAdmin()" class="text-cream-300 hover:text-white text-sm transition-colors">Log Out</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-5">
+        <!-- Primary Action: Edit Page -->
+        <button onclick="startEditMode()" class="w-full bg-terra hover:bg-terra-dark text-white rounded-xl py-4 px-6 flex items-center gap-4 transition-colors text-left">
+          <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <div>
+            <div class="font-semibold text-lg">Edit Page</div>
+            <div class="text-sm text-white/70">Click any text on the site to change it</div>
+          </div>
+        </button>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="text-xs font-semibold text-ink/40 uppercase tracking-wider mb-3">Manage</h3>
+          <div class="grid grid-cols-3 gap-3">
+            <a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-cream-300 hover:border-terra hover:bg-terra/5 transition-colors">
+              <svg class="w-5 h-5 text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+              <span class="text-xs font-medium">Discogs</span>
+            </a>
+            <a href="https://www.instagram.com/second_chance_recordspdx" target="_blank" rel="noopener noreferrer"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-cream-300 hover:border-terra hover:bg-terra/5 transition-colors">
+              <svg class="w-5 h-5 text-terra" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+              <span class="text-xs font-medium">Instagram</span>
+            </a>
+            <a href="https://www.facebook.com/secondchancerecordspdx" target="_blank" rel="noopener noreferrer"
+              class="flex flex-col items-center gap-2 p-3 rounded-xl border border-cream-300 hover:border-terra hover:bg-terra/5 transition-colors">
+              <svg class="w-5 h-5 text-terra" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              <span class="text-xs font-medium">Facebook</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Reset -->
+        <div class="flex items-center justify-between pt-3 border-t border-cream-200">
+          <span class="text-sm text-ink/40">Reset all text changes?</span>
+          <button onclick="resetAllEdits()" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">Reset Edits</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API keys loaded from config.js (gitignored — see config.example.js) -->
+  <script src="config.js"></script>
+
+  <!-- ========== DISCOGS INVENTORY + SITE JAVASCRIPT ========== -->
+  <script>
+    // ============================================================
+    // CART — localStorage-backed shopping cart
+    // ============================================================
+    let cart = JSON.parse(localStorage.getItem('scr_cart') || '[]');
+
+    function saveCart() {
+      localStorage.setItem('scr_cart', JSON.stringify(cart));
+      updateCartBadge();
+      renderCartPanel();
+    }
+
+    function updateCartBadge() {
+      const count = cart.length;
+      ['cart-count', 'cart-count-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count;
+        if (count > 0) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function addToCart(item) {
+      if (cart.some(c => c.id === item.id)) return;
+      cart.push(item);
+      saveCart();
+
+      // Update the "Add to Cart" button on the card to "In Cart"
+      const card = document.querySelector('[data-listing-id="' + item.id + '"]');
+      if (card) {
+        const btn = card.querySelector('button');
+        if (btn) {
+          btn.textContent = 'In Cart';
+          btn.className = 'mt-2 block w-full text-center border-2 border-terra text-terra text-sm py-2 rounded-lg font-medium cursor-default';
+          btn.removeAttribute('onclick');
+        }
+      }
+
+      // Animate the cart badge
+      ['cart-btn', 'cart-btn-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.add('cart-pop'); setTimeout(() => el.classList.remove('cart-pop'), 300); }
+      });
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      saveCart();
+
+      // Update the card button back to "Add to Cart"
+      const card = document.querySelector('[data-listing-id="' + id + '"]');
+      if (card) {
+        const btn = card.querySelector('button');
+        if (btn) {
+          const item = { id: id };
+          // We need to rebuild the onclick — find the item data from DOM
+          btn.textContent = 'Add to Cart';
+          btn.className = 'mt-2 block w-full text-center border-2 border-ink/20 text-ink text-sm py-2 rounded-lg font-medium hover:border-terra hover:text-terra transition-colors';
+          // Re-read data from the card itself
+          const titleEl = card.querySelector('h3');
+          const artistEl = card.querySelector('p.text-ink\\/60');
+          const priceEl = card.querySelector('.text-terra.font-bold');
+          const imgEl = card.querySelector('img');
+          const linkEl = card.querySelector('a');
+          const t = titleEl ? titleEl.textContent.replace(/'/g, "\\'") : '';
+          const a = artistEl ? artistEl.textContent.replace(/'/g, "\\'") : '';
+          const p = priceEl ? parseFloat(priceEl.textContent.replace('$', '')) || 0 : 0;
+          const th = imgEl ? imgEl.src.replace(/'/g, "\\'") : '';
+          const u = linkEl ? linkEl.href.replace(/'/g, "\\'") : '';
+          btn.setAttribute('onclick', "addToCart({id:" + id + ",title:'" + t + "',artist:'" + a + "',price:" + p + ",thumb:'" + th + "',url:'" + u + "'})");
+        }
+      }
+    }
+
+    function clearCart() {
+      const ids = cart.map(c => c.id);
+      cart = [];
+      saveCart();
+      // Reset all card buttons
+      ids.forEach(id => {
+        const card = document.querySelector('[data-listing-id="' + id + '"]');
+        if (card) {
+          const btn = card.querySelector('button');
+          if (btn) {
+            btn.textContent = 'Add to Cart';
+            btn.className = 'mt-2 block w-full text-center border-2 border-ink/20 text-ink text-sm py-2 rounded-lg font-medium hover:border-terra hover:text-terra transition-colors';
+          }
+        }
+      });
+    }
+
+    function renderCartPanel() {
+      const container = document.getElementById('cart-items');
+      const footer = document.getElementById('cart-footer');
+      if (!container) return;
+
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="flex flex-col items-center justify-center h-full text-center py-16">'
+          + '<svg class="w-16 h-16 text-cream-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+          + '<p class="text-ink/50 font-medium">Your cart is empty</p>'
+          + '<p class="text-ink/40 text-sm mt-1">Browse records and add them here</p>'
+          + '</div>';
+        footer.classList.add('hidden');
+        return;
+      }
+
+      let html = '';
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price || 0;
+        html += '<div class="flex gap-3 py-3 border-b border-cream-200 last:border-0">'
+          + '<div class="w-16 h-16 rounded-lg overflow-hidden bg-cream-200 flex-shrink-0">'
+          + (item.thumb
+            ? '<img src="' + item.thumb + '" alt="" class="w-full h-full object-cover" />'
+            : '<div class="w-full h-full flex items-center justify-center"><svg class="w-8 h-8 opacity-20" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#262626"/><circle cx="50" cy="50" r="8" fill="#fbfaf9"/></svg></div>')
+          + '</div>'
+          + '<div class="flex-1 min-w-0">'
+          + '<h4 class="text-sm font-semibold leading-snug line-clamp-1">' + (item.title || 'Untitled') + '</h4>'
+          + (item.artist ? '<p class="text-xs text-ink/60 line-clamp-1">' + item.artist + '</p>' : '')
+          + '<div class="flex items-center gap-3 mt-1">'
+          + (item.price ? '<span class="text-sm font-bold text-terra">$' + item.price.toFixed(0) + '</span>' : '')
+          + '<a href="' + (item.url || '#') + '" target="_blank" rel="noopener noreferrer" class="text-xs text-terra hover:underline">Buy on Discogs</a>'
+          + '</div>'
+          + '</div>'
+          + '<button onclick="removeFromCart(' + item.id + ')" class="self-start p-1 rounded hover:bg-cream-200 transition-colors flex-shrink-0" aria-label="Remove">'
+          + '<svg class="w-4 h-4 text-ink/40 hover:text-terra" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+          + '</button>'
+          + '</div>';
+      });
+      container.innerHTML = html;
+
+      document.getElementById('cart-total').textContent = '$' + total.toFixed(0);
+      footer.classList.remove('hidden');
+    }
+
+    function toggleCart() {
+      document.getElementById('cart-overlay').classList.toggle('open');
+      document.body.style.overflow = document.getElementById('cart-overlay').classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Initialize cart UI on load
+    updateCartBadge();
+    renderCartPanel();
+
+    // ============================================================
+    // DISCOGS CONFIGURATION
+    // Listings are pulled live from: discogs.com/seller/SecondChance_Records
+    // When Tasha adds/removes listings on Discogs, the site updates automatically.
+    // ============================================================
+    const DISCOGS_USER = 'SecondChance_Records';
+    const PER_PAGE = 20;
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // Shorten Discogs condition labels
+    function shortCondition(c) {
+      if (!c) return '';
+      const map = {
+        'Mint (M)': 'M', 'Near Mint (NM or M-)': 'NM', 'Very Good Plus (VG+)': 'VG+',
+        'Very Good (VG)': 'VG', 'Good Plus (G+)': 'G+', 'Good (G)': 'G',
+        'Fair (F)': 'F', 'Poor (P)': 'P',
+      };
+      return map[c] || c;
+    }
+
+    // Build a record card from a Discogs listing
+    function cardHTML(listing) {
+      const rel = listing.release || {};
+      const desc = rel.description || '';
+      const parts = desc.split(' - ');
+      const artist = parts.length > 1 ? parts[0].trim() : '';
+      const rest = parts.length > 1 ? parts.slice(1).join(' - ').trim() : desc;
+      // Strip format info in parentheses from the end for a cleaner title
+      const title = rest.replace(/\s*\(.*$/, '') || 'Untitled';
+      const thumb = rel.thumbnail || '';
+      const priceVal = listing.price ? parseFloat(listing.price.value) : 0;
+      const price = priceVal ? '$' + priceVal.toFixed(0) : '';
+      const cond = shortCondition(listing.condition);
+      const format = rel.format || '';
+      const url = listing.uri ? 'https://www.discogs.com' + listing.uri : 'https://www.discogs.com/seller/SecondChance_Records/profile';
+      const listingId = listing.id || '';
+
+      // Escape data for embedding in onclick attribute
+      const safeTitle = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeArtist = artist.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeThumb = thumb.replace(/'/g, "\\'");
+      const safeUrl = url.replace(/'/g, "\\'");
+
+      const inCart = cart.some(item => item.id === listingId);
+      const cartBtnClass = inCart
+        ? 'mt-2 block w-full text-center border-2 border-terra text-terra text-sm py-2 rounded-lg font-medium cursor-default'
+        : 'mt-2 block w-full text-center border-2 border-ink/20 text-ink text-sm py-2 rounded-lg font-medium hover:border-terra hover:text-terra transition-colors';
+      const cartBtnLabel = inCart ? 'In Cart' : 'Add to Cart';
+      const cartBtnOnclick = inCart
+        ? ''
+        : "addToCart({id:" + listingId + ",title:'" + safeTitle + "',artist:'" + safeArtist + "',price:" + priceVal + ",thumb:'" + safeThumb + "',url:'" + safeUrl + "'})";
+
+      return '<div class="record-card bg-cream-50 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" data-listing-id="' + listingId + '">'
+        + '<div class="aspect-square bg-gradient-to-br from-cream-200 to-cream-300 relative flex items-center justify-center overflow-hidden">'
+        + (thumb
+          ? '<img src="' + thumb + '" alt="' + title.replace(/"/g, '&quot;') + '" class="w-full h-full object-cover" loading="lazy" />'
+          : '<svg class="w-24 h-24 opacity-15" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#262626"/><circle cx="50" cy="50" r="35" fill="none" stroke="#444" stroke-width="0.5"/><circle cx="50" cy="50" r="25" fill="none" stroke="#444" stroke-width="0.5"/><circle cx="50" cy="50" r="8" fill="#fbfaf9"/></svg>')
+        + (cond ? '<span class="absolute top-3 right-3 bg-white/90 text-ink text-xs font-semibold px-2 py-1 rounded-full">' + cond + '</span>' : '')
+        + '</div>'
+        + '<div class="p-4">'
+        + '<h3 class="font-semibold text-sm leading-snug line-clamp-2">' + title + '</h3>'
+        + (artist ? '<p class="text-ink/60 text-sm mt-0.5 line-clamp-1">' + artist + '</p>' : '')
+        + '<div class="flex items-center justify-between mt-3">'
+        + '<span class="text-xs text-ink/40 uppercase tracking-wide line-clamp-1 max-w-[60%]">' + format + '</span>'
+        + (price ? '<span class="font-bold text-terra">' + price + '</span>' : '')
+        + '</div>'
+        + '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="mt-3 block text-center bg-terra text-white text-sm py-2 rounded-lg hover:bg-terra-dark transition-colors">Buy on Discogs</a>'
+        + '<button onclick="' + cartBtnOnclick + '" class="' + cartBtnClass + '">' + cartBtnLabel + '</button>'
+        + '</div></div>';
+    }
+
+    // Fetch inventory from Discogs and render
+    async function loadInventory(page) {
+      const grid = document.getElementById('record-grid');
+      const loadingEl = document.getElementById('grid-loading');
+      const loadMoreWrap = document.getElementById('load-more-wrap');
+      const loadMoreBtn = document.getElementById('load-more-btn');
+
+      if (page === 1 && loadingEl) loadingEl.style.display = '';
+
+      try {
+        const res = await fetch(
+          'https://api.discogs.com/users/' + DISCOGS_USER + '/inventory?sort=listed&sort_order=desc&per_page=' + PER_PAGE + '&page=' + page
+        );
+        if (!res.ok) throw new Error('Discogs API returned ' + res.status);
+        const data = await res.json();
+
+        totalPages = data.pagination ? data.pagination.pages : 1;
+        const listings = data.listings || [];
+
+        // Remove loading spinner
+        if (loadingEl) loadingEl.remove();
+
+        if (listings.length === 0 && page === 1) {
+          // Empty state — no listings yet
+          grid.innerHTML = '<div class="col-span-full text-center py-16">'
+            + '<svg class="w-16 h-16 mx-auto mb-4 text-cream-300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="currentColor"/><circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.4"/><circle cx="50" cy="50" r="25" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.4"/><circle cx="50" cy="50" r="8" fill="#fff"/></svg>'
+            + '<h3 class="font-serif text-xl font-bold mb-2">New listings coming soon</h3>'
+            + '<p class="text-ink/50 max-w-md mx-auto mb-4">We\'re adding records to our online inventory. Check back soon, or visit us in person at 5744 E Burnside St, Suite 104.</p>'
+            + '<a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-terra font-medium hover:underline">'
+            + 'Visit our Discogs page &rarr;</a></div>';
+          loadMoreWrap.classList.add('hidden');
+          return;
+        }
+
+        // Render cards
+        const html = listings.map(cardHTML).join('');
+        if (page === 1) {
+          grid.innerHTML = html;
+        } else {
+          grid.insertAdjacentHTML('beforeend', html);
+        }
+
+        // Show/hide Load More
+        if (currentPage < totalPages) {
+          loadMoreWrap.classList.remove('hidden');
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+      } catch (err) {
+        console.warn('Discogs fetch error:', err);
+        if (loadingEl) loadingEl.remove();
+        if (page === 1) {
+          grid.innerHTML = '<div class="col-span-full text-center py-16">'
+            + '<p class="text-ink/50 mb-4">Couldn\'t load inventory right now.</p>'
+            + '<a href="https://www.discogs.com/seller/SecondChance_Records/profile" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-terra font-medium hover:underline">'
+            + 'Browse our Discogs store directly &rarr;</a></div>';
+        }
+      }
+    }
+
+    // Initialize
+    loadInventory(1);
+
+    // Load More handler
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+      currentPage++;
+      loadInventory(currentPage);
+    });
+
+    // --- Events via Perplexity Sonar (OpenRouter) ---
+    // Searches the web for real Portland events, caches for 12 hours
+    var OPENROUTER_KEY = SCR_CONFIG.OPENROUTER_KEY;
+    var EVENTS_CACHE_KEY = 'scr_events_cache';
+    var EVENTS_CACHE_HOURS = 12;
+
+    // Tasha's own shop events (manually edited — always shown first)
+    var SCR_EVENTS = [
+      {
+        title: 'Pizza, Sips & Vinyl Night',
+        date: 'April 2026',
+        description: 'Come eat some pizza, have a sip & meet the artist. @crushoneveryonepdx spinning records!',
+        venue: 'Second Chance Records',
+        address: '5744 E Burnside St, Suite 104',
+        link: 'https://www.instagram.com/p/DWXQ7MYkr8E/',
+        category: 'scr'
+      }
+    ];
+
+    var allEvents = [];
+
+    function parseDateFromString(dateStr) {
+      if (!dateStr) return { date: new Date(2099, 0, 1), day: '?', month: '?' };
+      var match = dateStr.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+(\d{1,2})/i);
+      if (match) {
+        var monthMap = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+        var m = monthMap[match[1].substring(0, 3).toLowerCase()];
+        var d = parseInt(match[2]);
+        return { date: new Date(2026, m, d), day: '' + d, month: match[1].substring(0, 3) };
+      }
+      return { date: new Date(2099, 0, 1), day: '?', month: '?' };
+    }
+
+    function eventCardHTML(evt) {
+      var parsed = evt._parsed || parseDateFromString(evt.date);
+      var cat = evt._cat || evt.category || 'community';
+      var catLabel = '';
+      if (cat === 'scr') catLabel = '<span class="inline-block bg-terra text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ml-2">At the Shop</span>';
+      else if (cat === 'music') catLabel = '<span class="inline-block bg-ink/70 text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ml-2">Live Music</span>';
+      else if (cat === 'community') catLabel = '<span class="inline-block bg-cream-300 text-ink text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ml-2">Community</span>';
+
+      var venue = evt.venue || '';
+      var addr = evt.address || '';
+      var desc = (evt.description || '').substring(0, 160);
+      if ((evt.description || '').length > 160) desc += '...';
+      var link = evt.link || evt.url || '#';
+      var when = evt.date || '';
+
+      return '<div class="evt-card bg-cream-100 rounded-2xl p-6 flex flex-col sm:flex-row gap-4 items-start" data-cat="' + cat + '">'
+        + '<div class="bg-terra text-white rounded-xl p-3 text-center min-w-[70px] flex-shrink-0">'
+        + '<div class="text-2xl font-bold leading-none">' + parsed.day + '</div>'
+        + '<div class="text-xs uppercase tracking-wide mt-1">' + parsed.month + '</div>'
+        + '</div>'
+        + '<div class="flex-1 min-w-0">'
+        + '<h3 class="font-semibold text-lg">' + (evt.title || 'Event') + catLabel + '</h3>'
+        + (when ? '<p class="text-xs text-terra font-medium mt-1">' + when + '</p>' : '')
+        + (desc ? '<p class="text-ink/60 text-sm mt-1">' + desc + '</p>' : '')
+        + '<p class="text-sm text-ink/40 mt-2">' + venue + (addr && venue ? ' — ' : '') + addr + '</p>'
+        + '</div>'
+        + (link !== '#' ? '<a href="' + link + '" target="_blank" rel="noopener noreferrer" class="text-terra text-sm font-medium hover:underline whitespace-nowrap flex-shrink-0">Learn more &rarr;</a>' : '')
+        + '</div>';
+    }
+
+    function renderEvents(filter) {
+      var list = document.getElementById('events-list');
+      var filtered = filter === 'all' ? allEvents : allEvents.filter(function(e) { return (e._cat || e.category) === filter; });
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-center py-8"><p class="text-ink/50">No events found in this category.</p></div>';
+        return;
+      }
+      list.innerHTML = filtered.map(eventCardHTML).join('');
+    }
+
+    // Check localStorage cache
+    function getCachedEvents() {
+      try {
+        var cached = localStorage.getItem(EVENTS_CACHE_KEY);
+        if (!cached) return null;
+        var data = JSON.parse(cached);
+        var age = (Date.now() - data.timestamp) / (1000 * 60 * 60);
+        if (age > EVENTS_CACHE_HOURS) return null; // expired
+        return data.events;
+      } catch (e) { return null; }
+    }
+
+    function setCachedEvents(events) {
+      try {
+        localStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify({
+          timestamp: Date.now(),
+          events: events
+        }));
+      } catch (e) { /* localStorage full or unavailable */ }
+    }
+
+    // Fetch events from Perplexity Sonar via OpenRouter
+    async function fetchEventsFromSonar() {
+      var today = new Date();
+      var dateStr = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+      var prompt = 'Today is ' + dateStr + '. Search for upcoming live music events AND community events happening in Portland, Oregon in the next 2 weeks.\n\n'
+        + 'Return ONLY a valid JSON array (no markdown fences, no explanation before or after). Each object must have exactly these fields:\n'
+        + '{\n'
+        + '  "title": "Event Name",\n'
+        + '  "date": "Day, Month Date, Time (e.g. Fri, Mar 28, 8 PM)",\n'
+        + '  "venue": "Venue Name",\n'
+        + '  "address": "Street Address, City, OR",\n'
+        + '  "description": "1-2 sentence description",\n'
+        + '  "link": "URL to event page or tickets",\n'
+        + '  "category": "music" or "community"\n'
+        + '}\n\n'
+        + 'Include 15-20 events total. Focus on real Portland venues like Wonder Ballroom, Crystal Ballroom, Mississippi Studios, Doug Fir Lounge, Revolution Hall, Dante\'s, Hawthorne Theatre, Alberta Abbey, and smaller local spots. Include community events like art walks, markets, and neighborhood gatherings. Only return real events with real working URLs.';
+
+      var res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + OPENROUTER_KEY,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://secondchancerecords.ca',
+          'X-Title': 'Second Chance Records PDX'
+        },
+        body: JSON.stringify({
+          model: 'perplexity/sonar',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.1
+        })
+      });
+
+      if (!res.ok) throw new Error('OpenRouter API returned ' + res.status);
+      var data = await res.json();
+      var content = data.choices[0].message.content;
+
+      // Extract JSON array from response (handle markdown fences if present)
+      var jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+      // Find the array boundaries
+      var start = jsonStr.indexOf('[');
+      var end = jsonStr.lastIndexOf(']');
+      if (start === -1 || end === -1) throw new Error('No JSON array in response');
+      jsonStr = jsonStr.substring(start, end + 1);
+
+      return JSON.parse(jsonStr);
+    }
+
+    async function loadEvents() {
+      var list = document.getElementById('events-list');
+      var loading = document.getElementById('events-loading');
+
+      // Always start with Tasha's shop events
+      allEvents = SCR_EVENTS.map(function(e) {
+        e._cat = 'scr';
+        e._parsed = parseDateFromString(e.date);
+        return e;
+      });
+
+      // Check cache first
+      var cached = getCachedEvents();
+      if (cached) {
+        cached.forEach(function(evt) {
+          evt._cat = evt.category || 'community';
+          evt._parsed = parseDateFromString(evt.date);
+          if (!allEvents.some(function(e) { return e.title === evt.title; })) {
+            allEvents.push(evt);
+          }
+        });
+      } else {
+        // Fetch fresh from Sonar
+        try {
+          var sonarEvents = await fetchEventsFromSonar();
+          setCachedEvents(sonarEvents);
+          sonarEvents.forEach(function(evt) {
+            evt._cat = evt.category || 'community';
+            evt._parsed = parseDateFromString(evt.date);
+            if (!allEvents.some(function(e) { return e.title === evt.title; })) {
+              allEvents.push(evt);
+            }
+          });
+        } catch (err) {
+          console.warn('Sonar events fetch error:', err);
+          // Show fallback message
+          if (allEvents.length <= SCR_EVENTS.length) {
+            if (loading) loading.innerHTML = '<p class="text-ink/50">Couldn\'t load area events. Check back soon!</p>';
+          }
+        }
+      }
+
+      // Sort: SCR events first, then by date
+      allEvents.sort(function(a, b) {
+        if ((a._cat || a.category) === 'scr' && (b._cat || b.category) !== 'scr') return -1;
+        if ((b._cat || b.category) === 'scr' && (a._cat || a.category) !== 'scr') return 1;
+        var da = a._parsed ? a._parsed.date.getTime() : 0;
+        var db = b._parsed ? b._parsed.date.getTime() : 0;
+        return da - db;
+      });
+
+      if (loading) loading.remove();
+      renderEvents('all');
+    }
+
+    // Event filter buttons
+    document.querySelectorAll('.evt-filter').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.evt-filter').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderEvents(btn.dataset.filter);
+      });
+    });
+
+    loadEvents();
+
+    // --- Instagram Feed from Apify ---
+    const APIFY_DATASET = SCR_CONFIG.APIFY_INSTAGRAM_DATASET;
+    const APIFY_TOKEN = SCR_CONFIG.APIFY_TOKEN;
+
+    // Categorize a post by its caption/hashtags
+    function categorizePost(post) {
+      const text = ((post.caption || '') + ' ' + (post.hashtags || []).join(' ')).toLowerCase();
+      if (text.includes('event') || text.includes('pizza') || text.includes('come') || text.includes('live') || text.includes('celebrate') || text.includes('party') || text.includes('show') || text.includes('spinning')) return 'event';
+      if (text.includes('buytherecord') || text.includes('newarrivals') || text.includes('new arrivals') || text.includes('vinylfordays') || text.includes('just in') || text.includes('new stock')) return 'listing';
+      return 'update';
+    }
+
+    function timeAgo(ts) {
+      const diff = Date.now() - new Date(ts).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 60) return mins + 'm ago';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + 'h ago';
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return days + 'd ago';
+      const weeks = Math.floor(days / 7);
+      return weeks + 'w ago';
+    }
+
+    function categoryLabel(cat) {
+      if (cat === 'event') return '<span class="absolute top-2 left-2 bg-terra text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">Event</span>';
+      if (cat === 'listing') return '<span class="absolute top-2 left-2 bg-ink text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">New Record</span>';
+      return '';
+    }
+
+    let allIgPosts = [];
+
+    async function loadInstagramFeed() {
+      const grid = document.getElementById('ig-grid');
+      const loading = document.getElementById('ig-loading');
+
+      try {
+        // Fetch the profile data from Apify dataset
+        const res = await fetch(
+          'https://api.apify.com/v2/datasets/' + APIFY_DATASET + '/items?token=' + APIFY_TOKEN + '&format=json'
+        );
+        if (!res.ok) throw new Error('Apify API ' + res.status);
+        const data = await res.json();
+
+        // The dataset contains the profile object; posts are in latestPosts
+        const profile = data[0];
+        if (!profile || !profile.latestPosts || profile.latestPosts.length === 0) {
+          if (loading) loading.innerHTML = '<p class="text-ink/50">No posts yet. Follow us on Instagram!</p>';
+          return;
+        }
+
+        allIgPosts = profile.latestPosts.map(function(post) {
+          post._category = categorizePost(post);
+          return post;
+        });
+
+        renderIgPosts('all');
+      } catch (err) {
+        console.warn('Instagram feed error:', err);
+        if (loading) loading.innerHTML = '<p class="text-ink/50">Couldn\'t load the feed right now.</p>'
+          + '<a href="https://www.instagram.com/second_chance_recordspdx/" target="_blank" rel="noopener noreferrer" class="text-terra text-sm hover:underline mt-2 inline-block">Visit us on Instagram &rarr;</a>';
+      }
+    }
+
+    function renderIgPosts(filter) {
+      const grid = document.getElementById('ig-grid');
+      const posts = filter === 'all' ? allIgPosts : allIgPosts.filter(function(p) { return p._category === filter; });
+
+      if (posts.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8"><p class="text-ink/50">No posts in this category yet.</p></div>';
+        return;
+      }
+
+      grid.innerHTML = posts.map(function(post) {
+        var caption = (post.caption || '').substring(0, 120);
+        if ((post.caption || '').length > 120) caption += '...';
+        var cat = post._category;
+        var label = categoryLabel(cat);
+        var thumb = post.displayUrl || '';
+        var isVideo = post.type === 'Video';
+        var proxiedThumb = thumb ? 'https://wsrv.nl/?url=' + encodeURIComponent(thumb) + '&w=400&h=400&fit=cover&output=webp' : '';
+
+        return '<a href="' + post.url + '" target="_blank" rel="noopener noreferrer" '
+          + 'class="ig-post group relative rounded-xl overflow-hidden bg-cream-200 aspect-square block" data-category="' + cat + '">'
+          + (proxiedThumb ? '<img src="' + proxiedThumb + '" alt="' + caption.replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />' : '')
+          + label
+          + (isVideo ? '<div class="absolute top-2 right-2 bg-black/50 text-white rounded-full w-6 h-6 flex items-center justify-center"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>' : '')
+          + '<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">'
+          + '<p class="text-white text-xs leading-snug line-clamp-3">' + caption + '</p>'
+          + '<div class="flex items-center gap-3 mt-2 text-white/70 text-[11px]">'
+          + '<span>' + (post.likesCount || 0) + ' likes</span>'
+          + '<span>' + timeAgo(post.timestamp) + '</span>'
+          + '</div>'
+          + '</div>'
+          + '</a>';
+      }).join('');
+    }
+
+    // Instagram filter buttons
+    document.querySelectorAll('.ig-filter').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.ig-filter').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderIgPosts(btn.dataset.filter);
+      });
+    });
+
+    loadInstagramFeed();
+
+    // --- Scroll to Top Button ---
+    const scrollBtn = document.getElementById('scroll-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+        scrollBtn.classList.add('opacity-100', 'pointer-events-auto');
+      } else {
+        scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+        scrollBtn.classList.remove('opacity-100', 'pointer-events-auto');
+      }
+    });
+    scrollBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // --- Mobile Menu Toggle ---
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // --- Fade In on Scroll ---
+    const fadeEls = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    fadeEls.forEach(el => observer.observe(el));
+
+    // --- Contact Form ---
+    const form = document.getElementById('contact-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('form-success').classList.remove('hidden');
+      form.reset();
+      setTimeout(() => {
+        document.getElementById('form-success').classList.add('hidden');
+      }, 5000);
+    });
+
+    // ============================================================
+    // ADMIN — Inline Editing System
+    // ============================================================
+    const ADMIN_USER = 'BIGE';
+    const ADMIN_PASS = '2020';
+    let adminLoggedIn = false;
+
+    // --- Inline editing helpers ---
+    var originalContent = {};
+
+    function simpleHash(str) {
+      var h = 0;
+      for (var i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+      return Math.abs(h).toString(36).substring(0, 6);
+    }
+
+    function tagEditableElements() {
+      var usedKeys = {};
+      var sections = document.querySelectorAll('#home, #shop, #events, #instagram, #about, #mission, #visit, #reviews, #contact, footer');
+      sections.forEach(function(section) {
+        var sid = section.id || 'footer';
+        var els = section.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, span, a');
+        els.forEach(function(el) {
+          if (!el.textContent.trim()) return;
+          if (el.closest('nav, form, svg, button, #admin-bar, #admin-login-overlay, #cart-overlay, #cart-panel, script, style, iframe')) return;
+          if (el.parentElement && el.parentElement.closest('[data-edit]')) return;
+          if (el.querySelector('h1, h2, h3, h4, h5, h6, p, div, ul, ol')) return;
+          if (el.children.length === 1 && el.children[0].tagName === 'SVG') return;
+          if (el.tagName === 'A' && el.querySelector('svg')) return;
+          var tag = el.tagName.toLowerCase();
+          var text = el.textContent.trim().substring(0, 30);
+          var baseKey = sid + '-' + tag + '-' + simpleHash(text);
+          var key = baseKey;
+          if (usedKeys[key]) { usedKeys[key]++; key = baseKey + '-' + usedKeys[key]; }
+          else { usedKeys[key] = 1; }
+          el.setAttribute('data-edit', key);
+          originalContent[key] = el.innerHTML;
+        });
+        // Also catch text-only divs (like event dates)
+        section.querySelectorAll('div').forEach(function(el) {
+          if (el.children.length > 0 || !el.textContent.trim()) return;
+          if (el.closest('nav, form, svg, button, #admin-bar, #admin-login-overlay, #cart-overlay, #cart-panel, script, style, iframe')) return;
+          if (el.parentElement && el.parentElement.closest('[data-edit]')) return;
+          var text = el.textContent.trim().substring(0, 30);
+          var baseKey = sid + '-div-' + simpleHash(text);
+          var key = baseKey;
+          if (usedKeys[key]) { usedKeys[key]++; key = baseKey + '-' + usedKeys[key]; }
+          else { usedKeys[key] = 1; }
+          el.setAttribute('data-edit', key);
+          originalContent[key] = el.innerHTML;
+        });
+      });
+    }
+
+    function loadEdits() { try { return JSON.parse(localStorage.getItem('scr_edits') || '{}'); } catch(e) { return {}; } }
+
+    function saveEdit(key, html) {
+      var e = loadEdits();
+      e[key] = html;
+      localStorage.setItem('scr_edits', JSON.stringify(e));
+    }
+
+    function applyEdits() {
+      var edits = loadEdits();
+      Object.keys(edits).forEach(function(key) {
+        var el = document.querySelector('[data-edit="' + key + '"]');
+        if (el) el.innerHTML = edits[key];
+      });
+    }
+
+    function enterAdminMode() {
+      document.body.classList.add('admin-mode');
+      document.getElementById('admin-bar').style.display = 'flex';
+      document.querySelectorAll('[data-edit]').forEach(function(el) {
+        el.setAttribute('contenteditable', 'true');
+        el.addEventListener('blur', onEditBlur);
+        el.addEventListener('keydown', onEditKeydown);
+      });
+    }
+
+    function exitAdminMode() {
+      document.body.classList.remove('admin-mode');
+      document.getElementById('admin-bar').style.display = 'none';
+      document.querySelectorAll('[data-edit]').forEach(function(el) {
+        el.removeAttribute('contenteditable');
+      });
+    }
+
+    function onEditBlur(e) {
+      var key = e.target.getAttribute('data-edit');
+      if (!key) return;
+      saveEdit(key, e.target.innerHTML);
+      // Brief green flash to confirm save
+      e.target.style.outline = '2px solid #22c55e';
+      e.target.style.outlineOffset = '3px';
+      setTimeout(function() { e.target.style.outline = ''; e.target.style.outlineOffset = ''; }, 500);
+    }
+
+    function onEditKeydown(e) {
+      if (e.key === 'Enter' && !e.target.matches('p, li')) {
+        e.preventDefault();
+        e.target.blur();
+      }
+    }
+
+    function resetAllEdits() {
+      if (!confirm('Reset all text back to the original? This cannot be undone.')) return;
+      localStorage.removeItem('scr_edits');
+      Object.keys(originalContent).forEach(function(key) {
+        var el = document.querySelector('[data-edit="' + key + '"]');
+        if (el) el.innerHTML = originalContent[key];
+      });
+    }
+
+    // Initialize: tag elements, then apply any saved edits
+    tagEditableElements();
+    applyEdits();
+
+    // --- Dashboard ---
+    function showDashboard() {
+      document.getElementById('admin-dashboard').style.display = 'flex';
+    }
+
+    function closeDashboard() {
+      document.getElementById('admin-dashboard').style.display = 'none';
+    }
+
+    function startEditMode() {
+      closeDashboard();
+      enterAdminMode();
+    }
+
+    function stopEditMode() {
+      exitAdminMode();
+      showDashboard();
+    }
+
+    // --- Admin Login/Logout ---
+    function openAdminLogin() {
+      if (adminLoggedIn) { showDashboard(); return; }
+      document.getElementById('admin-login-overlay').classList.add('open');
+      document.getElementById('admin-user').focus();
+      document.getElementById('admin-error').classList.add('hidden');
+      document.getElementById('admin-user').value = '';
+      document.getElementById('admin-pass').value = '';
+    }
+
+    function closeAdminLogin() {
+      document.getElementById('admin-login-overlay').classList.remove('open');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      var user = document.getElementById('admin-user').value;
+      var pass = document.getElementById('admin-pass').value;
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        adminLoggedIn = true;
+        closeAdminLogin();
+        showDashboard();
+      } else {
+        document.getElementById('admin-error').classList.remove('hidden');
+        document.getElementById('admin-pass').value = '';
+        document.getElementById('admin-pass').focus();
+      }
+    }
+
+    function logoutAdmin() {
+      adminLoggedIn = false;
+      exitAdminMode();
+      closeDashboard();
+    }
+
+  </script>
+
+</body>
+</html>
